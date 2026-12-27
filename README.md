@@ -65,7 +65,7 @@ Baseline models:
 
 - Logistic Regression
 - Random Forest
-- Gradient Boosting (e.g., XGBoost or LightGBM)
+- Gradient Boosting (scikit-learn `HistGradientBoostingClassifier`)
 
 Focus areas:
 
@@ -82,20 +82,27 @@ Primary metrics:
 
 Validation strategy:
 
-- Train: early years
-- Validation: later years (pre-2020)
-- Test: 2020-2025 (hidden during training)
+- Train: seasons 2002-2016 (1,410 days)
+- Validation: seasons 2017-2019 (282 days)
+- Test: 2020-2025 (564 days, features only)
 
-This ensures realistic future generalization.
+The test period has no labels in this dataset, so no test score is reported here. All scores below are from the validation seasons.
 
 ## Decision-Oriented Summary
 
 This project produces a daily dry-spell risk signal designed for decision support, not just model accuracy. We prioritize avoiding missed dry-spell events because the cost of a missed warning is higher than a false alert in agricultural planning.
 
-- Validation window: 2017-2019 (time-aware split; no random shuffling)
-- Best model: Random Forest (balanced classes, threshold tuned for F1)
-- Validation performance (class 1): F1 0.48, precision 0.32, recall 1.00
-- Operational interpretation: The model captured all dry-spell events in recent years while keeping alerts to a manageable rate. Thresholds are adjustable to fit operational risk tolerance.
+Validation results for the dry-spell class, seasons 2017-2019 (time-aware split; no random shuffling):
+
+| Model | Threshold | F1 | Precision | Recall |
+| --- | --- | --- | --- | --- |
+| Random Forest (balanced classes) | 0.15 | 0.48 | 0.32 | 1.00 |
+| Gradient Boosting | 0.02 | 0.41 | 0.27 | 0.86 |
+| Logistic Regression | 0.02 | 0.34 | 0.22 | 0.71 |
+
+The Random Forest flagged all 28 warning days in the validation seasons and raised 60 false alarms on the other 254 days, so it alerts on 88 of 282 days.
+
+Each threshold was tuned for F1 on the same validation seasons the scores are reported on, so these figures are optimistic; the recall of 1.00 in particular should not be expected to hold on new seasons. Thresholds are adjustable to fit operational risk tolerance.
 
 ## Operational Output
 
@@ -115,14 +122,9 @@ dry-spell/
     README.md
   notebooks/
     01_merge_data.ipynb
-    02_eda.ipynb
-    03_feature_engineering.ipynb
+    02_EDA.ipynb
+    03_Feature_Engineering.ipynb
     04_modeling.ipynb
-  src/
-    features.py
-    models.py
-    utils.py
-  models/
   environment.yml
   requirements.txt
 ```
